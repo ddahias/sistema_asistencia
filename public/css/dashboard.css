@@ -1,0 +1,127 @@
+/* Importamos los estilos globales de base */
+@import url('styles.css');
+
+/* Estructura en Pantalla Dividida (Split Screen) */
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: start;
+}
+
+/* Panel Izquierdo: Carga de Archivos */
+.panel-carga {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--gris-borde);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+
+/* Zona Dropzone Interactiva Moderna */
+.dropzone {
+    border: 2px dashed var(--azul-primary);
+    border-radius: 12px;
+    background-color: var(--azul-light);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.dropzone:hover, .dropzone.dragover {
+    background-color: #e2ecf7;
+    border-color: var(--azul-dark);
+}
+
+.dropzone-icons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    font-size: 2.5rem;
+}
+
+.dropzone-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--azul-primary);
+    margin-bottom: 5px;
+}
+
+.dropzone-subtext {
+    font-size: 0.85rem;
+    color: var(--texto-muted);
+}
+
+/* Ocultar input de tipo file por estética */
+#file-input {
+    display: none;
+}
+
+/* Panel Derecho: Tabla y Filtros */
+.panel-tabla {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--gris-borde);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Filtros de la Cabecera de Control de Estudio */
+.filtros-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Contenedor con scroll para la tabla */
+.table-responsive {
+    max-height: 350px;
+    overflow-y: auto;
+    border: 1px solid var(--gris-borde);
+    border-radius: 12px;
+    background: var(--gris-fondo);
+}
+
+/* Info del Docente en Cabecera */
+.docente-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--azul-light);
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border-left: 5px solid var(--azul-primary);
+}
+
+.docente-tag {
+    font-weight: 600;
+    color: var(--azul-dark);
+}
+
+/* Estado Vacío de la Tabla */
+.tabla-vacia-mensaje {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--texto-muted);
+    padding: 60px 20px;
+    text-align: center;
+    flex-grow: 1;
+}
+
+.tabla-vacia-mensaje svg {
+    width: 50px;
+    height: 50px;
+    fill: var(--texto-muted);
+    margin-bottom: 10px;
+}

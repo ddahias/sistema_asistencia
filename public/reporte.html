@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNERG - Resumen de Asistencia y Capacidad</title>
+    <link rel="stylesheet" href="css/reporte.css">
+</head>
+<body>
+
+    <div class="reporte-container">
+        
+        <div style="text-align: center; margin-bottom: 25px; border-bottom: 2px dashed var(--gris-borde); padding-bottom: 15px;">
+            <h5 style="font-size: 0.85rem; color: var(--texto-muted); letter-spacing: 1px;">REPÚBLICA BOLIVARIANA DE VENEZUELA</h5>
+            <h4 style="font-size: 1rem; color: var(--azul-dark); font-weight: bold;">UNIVERSIDAD NACIONAL EXPERIMENTAL DE LOS LLANOS CENTRALES RÓMULO GALLEGOS</h4>
+            <h5 style="font-size: 0.9rem; color: var(--texto-dark); margin-top: 4px;">ÁREA DE INGENIERÍA EN SISTEMAS - ÁREA DE INFORMÁTICA</h5>
+        </div>
+
+        <h1>Resumen de Auditoría de Clase</h1>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: var(--gris-fondo); padding: 15px; border-radius: 12px; margin-bottom: 25px; font-size: 0.95rem;">
+            <div><strong>Materia:</strong> <span id="rep-materia">--</span></div>
+            <div><strong>Sección:</strong> <span id="rep-seccion">--</span></div>
+            <div><strong>Fecha:</strong> <span id="rep-fecha">--</span></div>
+            <div><strong>Docente:</strong> <span id="rep-docente">--</span></div>
+            
+        </div>
+
+        <div class="acciones-reporte-bar">
+            <button class="btn btn-secondary" id="btn-descargar-excel" style="background-color: #217346; color: white;">
+                📊 Descargar Formato Excel (.CSV)
+            </button>
+            <button class="btn btn-primary" id="btn-imprimir-pdf">
+                🖨️ Generar Reporte PDF 
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='/index.html'" style="max-width: 200px;">
+                🔄 Salir del Sistema
+            </button>
+        </div>
+
+        <table class="tabla-moderna">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">NRO</th>
+                    <th style="width: 20%;">CÉDULA</th>
+                    <th style="width: 45%;">NOMBRES Y APELLIDOS</th>
+                    <th style="width: 15%;">EQUIPO PC</th>
+                    <th style="width: 10%;">ENTRADA</th>
+                    <th style="width: 10%;">SALIDA</th>
+                    <th style="width: 15%;">FIRMA</th>
+                </tr>
+            </thead>
+            <tbody id="tbody-reporte-final">
+                </tbody>
+        </table>
+
+        <div style="margin-top: 70px; display: flex; justify-content: space-around; text-align: center; font-size: 0.9rem;">
+            <div style="border-top: 1px solid black; width: 220px; padding-top: 5px;">Firma del Docente</div>
+            <div style="border-top: 1px solid black; width: 220px; padding-top: 5px;">Sello del Laboratorio</div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Obtener la data unificada que guardamos en el Kiosco
+            const reporteDataRaw = localStorage.getItem('reporte_final_data');
+            const idClaseActiva = localStorage.getItem('id_clase_activa');
+            
+            // Renderizar metadatos de la cabecera
+            document.getElementById('rep-materia').innerText = localStorage.getItem('asignatura_activa') || '--';
+            document.getElementById('rep-seccion').innerText = localStorage.getItem('seccion_activa') || '--';
+            document.getElementById('rep-fecha').innerText = new Date().toLocaleDateString('es-VE');
+            document.getElementById('rep-docente').innerText = localStorage.getItem('docente_activo') || '--';
+
+            if (!reporteDataRaw) {
+                alert("No se encontraron registros de auditoría para mostrar.");
+                return;
+            }
+
+            const estudiantes = JSON.parse(reporteDataRaw);
+            const tbody = document.getElementById('tbody-reporte-final');
+            tbody.innerHTML = '';
+
+            // 2. Poblar la tabla con estilos dinámicos (badges de PC o Ausente)
+            estudiantes.forEach((est) => {
+                const esAusente = est.pc_asignada === 'AUSENTE';
+                const pcStyle = esAusente ? 'badge-ausente' : 'badge-pc';
+                
+                // Leemos directamente el equipo real guardado en la base de datos por orden de llegada
+                const textoEquipoPC = esAusente ? 'AUSENTE' : est.pc_asignada;
+                
+                // Si está ausente, bloqueamos el campo de firma con rayas horizontales por seguridad
+                const campoFirma = esAusente 
+                    ? '<span style="color: #cbd5e1;">XXXXXXXXX</span>' 
+                    : '<div style="border-bottom: 1px dashed #94a3b8; height: 20px; width: 90%; margin: 0 auto;"></div>';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${est.nro_lista}</strong></td>
+                        <td>${est.ci}</td>
+                        <td>${est.nombres_apellidos}</td>
+                        <td><span class="badge ${pcStyle}">${textoEquipoPC}</span></td>
+                        <td style="font-family: monospace; font-weight: bold; color: ${esAusente ? '#b91c1c' : '#1e293b'}">${est.entrada}</td>
+                        <td style="font-family: monospace; font-weight: bold; color: ${esAusente ? '#b91c1c' : '#1e293b'}">${est.salida}</td>
+                        <td style="text-align: center; vertical-align: middle;">${campoFirma}</td>
+                    </tr>
+                `;
+            });
+
+            // 3. ACCIÓN: Lanzar la descarga del Excel real desde la API del Backend
+            document.getElementById('btn-descargar-excel').addEventListener('click', () => {
+                if (!idClaseActiva) return alert("ID de clase no disponible.");
+                // Forzar la descarga directa llamando al endpoint HTTP que programamos en el Servidor
+                window.location.href = `/api/clase/descargar-excel/${idClaseActiva}`;
+            });
+
+            // 4. ACCIÓN: Lanzar el motor de impresión nativo para generar el PDF perfecto
+            document.getElementById('btn-imprimir-pdf').addEventListener('click', () => {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>

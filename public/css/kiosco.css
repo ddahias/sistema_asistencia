@@ -1,0 +1,185 @@
+/* Importamos las variables y estilos base */
+@import url('styles.css');
+
+body {
+    background-color: var(--azul-light); /* Fondo azul tenue institucional */
+}
+
+/* Contenedor adaptado a Pantalla Completa de Computadora */
+.kiosco-container {
+    width: 100%;
+    max-width: 1100px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    padding: 35px;
+    border: 1px solid var(--gris-borde);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Barra de Estado Superior de la Clase */
+.kiosco-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--azul-primary);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+}
+
+.kiosco-header h2 {
+    color: white;
+    margin-bottom: 0;
+}
+
+/* Layout de Dos Columnas */
+.kiosco-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+/* Zona Izquierda: Entrada de Datos y Teclado */
+.zona-input {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.input-cedula-kiosco {
+    width: 100%;
+    max-width: 360px;
+    padding: 15px;
+    font-size: 2.2rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 2px;
+    border: 3px solid var(--gris-borde);
+    border-radius: 16px;
+    background-color: var(--gris-fondo);
+    color: var(--azul-dark);
+    margin-bottom: 15px;
+}
+
+.input-cedula-kiosco:focus {
+    outline: none;
+    border-color: var(--azul-primary);
+    background-color: white;
+}
+
+/* Teclado Numérico Gigante */
+.teclado-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 360px;
+}
+
+.btn-num {
+    background: white;
+    border: 2px solid var(--gris-borde);
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--texto-dark);
+    padding: 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    transition: all 0.15s ease;
+}
+
+.btn-num:active {
+    background: var(--azul-light);
+    transform: scale(0.96);
+}
+
+.btn-borrar {
+    background-color: #fff5f5;
+    color: #e53e3e;
+    border-color: #feb2b2;
+}
+
+.btn-borrar:active {
+    background-color: #fed7d7;
+}
+
+/* Zona Derecha: Botones de Acción del Sistema */
+.zona-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    height: 100%;
+    justify-content: center;
+    border-left: 1px solid var(--gris-borde);
+    padding-left: 40px;
+}
+
+/* Menú Desplegable Condicional de Salida */
+.dropdown-salida-container {
+    background: var(--gris-fondo);
+    border: 1px solid var(--gris-borde);
+    border-radius: 14px;
+    padding: 15px;
+    margin-top: 10px;
+    display: none; /* Se despliega mediante JS */
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ventana Emergente de Éxito Flotante (Modal) */
+.modal-exito {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(21, 59, 104, 0.7); /* Capa azul traslúcida */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-exito.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-contenido {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    max-width: 450px;
+    width: 90%;
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+}
+
+.modal-exito.active .modal-contenido {
+    transform: scale(1);
+}
+
+.check-animado {
+    width: 80px;
+    height: 80px;
+    background: #e6f4ea;
+    color: var(--verde-exito);
+    font-size: 3.5rem;
+    line-height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+}

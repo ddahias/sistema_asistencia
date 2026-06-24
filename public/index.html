@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Informacion-Laboratorio UNERG - Acceso</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="container" style="max-width: 500px;">
+        
+        <div id="vista-instalacion" style="display: none;">
+            <h1>Configuración del Sistema</h1>
+            <p style="text-align: center; color: var(--texto-muted); margin-bottom: 20px;">
+                Es la primera vez que se inicia el sistema!!. Defina el PIN general del laboratorio de 6 dígitos.
+            </p>
+            <div class="form-group">
+                <label for="pin-nuevo">Cree el PIN de Seguridad (6 números):</label>
+                <input type="password" id="pin-nuevo" class="form-control" maxlength="6" placeholder="000000" style="text-align: center; letter-spacing: 5px;">
+            </div>
+            <button class="btn btn-success" id="btn-guardar-pin">Registrar PIN del Sistema</button>
+        </div>
+
+        <div id="vista-login" style="display: none;">
+            <h1>Identificación del Docente</h1>
+            <p style="text-align: center; color: var(--texto-muted); margin-bottom: 20px;">
+                Ingrese sus datos para aperturar el control de asistencia del laboratorio.
+            </p>
+            
+            <div class="form-group">
+                <label for="docente-nombre">Nombre del Docente:</label>
+                <input type="text" id="docente-nombre" class="form-control" placeholder="Ej. Alberto">
+            </div>
+            
+            <div class="form-group">
+                <label for="docente-apellido">Apellido del Docente:</label>
+                <input type="text" id="docente-apellido" class="form-control" placeholder="Ej. Pacheco">
+            </div>
+
+            <div class="form-group">
+                <label for="docente-pin">PIN General de Acceso (6 dígitos):</label>
+                <input type="password" id="docente-pin" class="form-control" maxlength="6" placeholder="******" style="text-align: center; letter-spacing: 5px;">
+            </div>
+
+            <button class="btn btn-primary" id="btn-entrar-docente">Acceder al Panel</button>
+            <div id="error-login" style="color: red; text-align: center; margin-top: 10px; font-weight: 500;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const vistaInstalacion = document.getElementById('vista-instalacion');
+            const vistaLogin = document.getElementById('vista-login');
+
+            // 1. Verificar estado del sistema con el Backend
+            const respuesta = await fetch('/api/verificar-sistema');
+            const data = await respuesta.json();
+
+            if (data.existePin) {
+                vistaLogin.style.display = 'block';
+            } else {
+                vistaInstalacion.style.display = 'block';
+            }
+
+            // 2. Evento para guardar PIN por primera vez
+            document.getElementById('btn-guardar-pin').addEventListener('click', async () => {
+                const pin = document.getElementById('pin-nuevo').value;
+                if(pin.length !== 6) return alert("El PIN debe tener exactamente 6 dígitos numéricos.");
+
+                const res = await fetch('/api/configurar-pin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin })
+                });
+                const result = await res.json();
+                if(result.success) {
+                    alert("¡PIN configurado correctamente!");
+                    window.location.reload(); // Recarga para ir directamente al Login
+                }
+            });
+
+            // 3. Evento para Login del Docente
+            document.getElementById('btn-entrar-docente').addEventListener('click', async () => {
+                const nombre = document.getElementById('docente-nombre').value.trim();
+                const apellido = document.getElementById('docente-apellido').value.trim();
+                const pin = document.getElementById('docente-pin').value;
+                const errorDiv = document.getElementById('error-login');
+
+                if(!nombre || !apellido || pin.length !== 6) {
+                    errorDiv.innerText = "Por favor, complete todos los campos correctamente.";
+                    return;
+                }
+
+                const res = await fetch('/api/login-docente', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, apellido, pin })
+                });
+                const result = await res.json();
+
+                if(result.success) {
+                    // Guardamos temporalmente el nombre del profesor en la sesión del navegador para arrastrarlo a la siguiente vista
+                    localStorage.setItem('docente_actual', `${nombre} ${apellido}`);
+                    // Redirigir a la segunda vista (Dashboard de Carga de listas)
+                    window.location.href = '/dashboard.html';
+                } else {
+                    errorDiv.innerText = result.error || "PIN de acceso incorrecto.";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

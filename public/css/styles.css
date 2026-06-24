@@ -1,0 +1,198 @@
+/* Variables de Diseño Institucional */
+:root {
+    --azul-primary: #1e5391;
+    --azul-dark: #153b68;
+    --azul-light: #eef4fa;
+    --gris-fondo: #f8f9fa;
+    --gris-tarjeta: #ffffff;
+    --gris-borde: #dee2e6;
+    --texto-dark: #212529;
+    --texto-muted: #6c757d;
+    --verde-exito: #28a745;
+    --amarillo-alerta: #fff3cd;
+    --amarillo-texto: #856404;
+}
+
+/* Estilos Globales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--gris-fondo);
+    color: var(--texto-dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Contenedores y Tarjetas Modernas */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    background: var(--gris-tarjeta);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    padding: 30px;
+    border: 1px solid var(--gris-borde);
+}
+
+.fullscreen-kiosk {
+    width: 1920px;
+    height: 1080px;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Tipografía */
+h1 {
+    color: var(--azul-primary);
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+h2 {
+    color: var(--texto-dark);
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+}
+
+/* Botones Redondeados Modernos */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px; 
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.btn-primary {
+    background-color: var(--azul-primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--azul-dark);
+}
+
+.btn-success {
+    background-color: var(--verde-exito);
+    color: white;
+}
+
+.btn-secondary {
+    background-color: var(--azul-light);
+    color: var(--azul-primary);
+}
+
+.btn:disabled {
+    background-color: var(--gris-borde);
+    color: var(--texto-muted);
+    cursor: not-allowed;
+}
+
+/* Formularios y Campos de Entrada */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--texto-dark);
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.1rem;
+    border: 2px solid var(--gris-borde);
+    border-radius: 12px;
+    background-color: var(--gris-fondo);
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--azul-primary);
+    background-color: white;
+}
+
+/* Teclado Numérico Virtual del Kiosco */
+.teclado-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1xl);
+    gap: 12px;
+    max-width: 320px;
+    margin: 20px auto;
+}
+
+.btn-teclado {
+    background: white;
+    border: 2px solid var(--gris-borde);
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.btn-teclado:active {
+    background: var(--azul-light);
+}
+
+/* Alertas Suaves */
+.alerta-amarilla {
+    background-color: var(--amarillo-alerta);
+    color: var(--amarillo-texto);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.05);
+    margin-top: 15px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Layouts de pantalla dividida */
+.split-screen {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+/* Tablas Modernas */
+.tabla-moderna {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.tabla-moderna th {
+    background-color: var(--azul-light);
+    color: var(--azul-primary);
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--gris-borde);
+}
+
+.tabla-moderna td {
+    padding: 12px;
+    border-bottom: 1px solid var(--gris-borde);
+}

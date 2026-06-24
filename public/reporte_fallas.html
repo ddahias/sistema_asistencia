@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNERG - Reportar Fallas de Laboratorio</title>
+    <link rel="stylesheet" href="css/kiosco.css">
+    <style>
+        :root {
+            --azul-primary: #1e40af;
+            --azul-dark: #1e3a8a;
+            --texto-dark: #1f2937;
+            --rojo-error: #ef4444;
+        }
+        .container-fallas {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .textarea-falla {
+            height: 120px;
+            resize: none;
+        }
+        .btn-block {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body style="background-color: #f3f4f6; font-family: sans-serif;">
+
+    <div class="container-fallas">
+        <h2 style="color: var(--azul-dark); text-align: center; margin-bottom: 20px;">🛠️ Reportar Falla de Equipo</h2>
+        
+        <form id="form-reporte-falla">
+            <label style="font-weight: bold; color: var(--texto-dark);">Número de PC Afectada:</label>
+            <input type="number" id="numero_equipo" class="form-control" min="1" max="30" placeholder="Ej: 5" required>
+            
+            <label style="font-weight: bold; color: var(--texto-dark);">Descripción Detallada del Problema:</label>
+            <textarea id="descripcion_falla" class="form-control textarea-falla" placeholder="Describa el problema (Ej: Monitor dañado, no enciende, falla de sistema...)" required></textarea>
+            
+            <button type="submit" class="btn-block" style="background-color: #e53e3e; color: white; border: none;">Enviar Reporte Técnico</button>
+            <button type="button" class="btn-block" onclick="window.location.href='/kiosco.html'" style="background-color: #9ca3af; color: white; border: none;">Volver al Kiosco</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('form-reporte-falla').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id_clase = localStorage.getItem('id_clase_activa');
+            const numero_equipo = document.getElementById('numero_equipo').value;
+            const descripcion_falla = document.getElementById('descripcion_falla').value.trim();
+
+            try {
+                const res = await fetch('/api/reportar-equipo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_clase, numero_equipo, descripcion_falla })
+                });
+                
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    alert("¡Reporte técnico guardado con éxito!");
+                    window.location.href = '/kiosco.html';
+                } else {
+                    alert("Error del sistema: " + (data.error || "No se pudo guardar el reporte."));
+                }
+            } catch (err) {
+                alert("Error de enlace de red con el servidor.");
+            }
+        });
+    </script>
+</body>
+</html>

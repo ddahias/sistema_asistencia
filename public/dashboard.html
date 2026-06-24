@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNERG - Carga de datos e Inicio de Clases</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="container" style="max-width: 1250px;">
+        <div class="docente-info-bar">
+            <div>
+                <span class="texto-muted">Módulo Administrativo:</span>
+                <span id="label-docente" class="docente-tag">Cargando Docente...</span>
+            </div>
+            <div>
+                <span class="texto-muted">Lapso Académico:</span>
+                <strong>20261 - Regular</strong>
+            </div>
+        </div>
+
+        <h1>Carga Masiva de datos de los Estudiantes - Inicio de Clase</h1>
+
+        <div class="dashboard-layout">
+            
+            <div class="panel-carga">
+                <h2>1. Importar Listado Oficial</h2>
+                
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-icons">📊📁</div>
+                    <div class="dropzone-text">Arrastra el archivo del listado aquí</div>
+                    <div class="dropzone-subtext">o haz clic para buscar en tu PC</div>
+                    <input type="file" id="file-input" accept=".pdf">
+                </div>
+
+                <div id="info-archivo-cargado" style="display: none; margin-bottom: 20px; font-weight: 500; color: var(--verde-exito); text-align: center;">
+                    ✓ Listado cargado en memoria temporal.
+                </div>
+
+                <button class="btn btn-secondary" id="btn-procesar" disabled>Procesar listado</button>
+                
+                <div class="panel-historial" style="margin-top: 30px; border-top: 1px solid #e0e0e0; padding-top: 20px;">
+                    <h3>📋 Listados y Clases Anteriores</h3>
+                    <div id="lista-historial" style="max-height: 200px; overflow-y: auto; margin-top: 10px;">
+                        <p style="font-size: 0.9rem; color: var(--texto-muted);">Cargando historial...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-tabla">
+                <h2>2. Asignación y Vista Previa</h2>
+                
+                <div class="filtros-header">
+                    <div class="form-group">
+                        <label for="select-materia">Asignatura / Materia:</label>
+                        <select id="select-materia" class="form-control">
+                            <option value="">-- Seleccione Asignatura --</option>
+                            <option value="Programacion I">Programación I</option>
+                            <option value="Programacion II">Programación II</option>
+                            <option value="Programacion III">Programación III</option>
+                            <option value="Base de Datos">Base de Datos</option>
+                            <option value="Electiva IV">Electiva IV</option>
+                            <option value="Electiva V">Electiva V</option>
+                            <option value="Electiva de Area I">Electiva de Area I</option>
+                            <option value="Electiva de Area II">Electiva de Area II</option>
+                            <option value="Electiva de Area III">Electiva de Area III</option>
+                            <option value="Traductores e Interprete">Traductores e Interprete</option>
+                            <option value="Redes">Redes</option>
+                            <option value="Lenguaje de Programacion">Lenguaje de Programación</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="select-seccion">Sección Asignada:</label>
+                        <select id="select-seccion" class="form-control">
+                            <option value="">-- Seleccione Sección --</option>
+                            <option value="Sección 1">Sección 1</option>
+                            <option value="Sección 2">Sección 2</option>
+                            <option value="Sección 3">Sección 3</option>
+                            <option value="Sección 4">Sección 4</option>
+                            <option value="Sección 5">Sección 5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive" id="table-container">
+                    <div class="tabla-vacia-mensaje" id="msg-vacio">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm0 8H7v-2h10v2z"/></svg>
+                        <p>No hay datos disponibles en este momento.</p>
+                        <p style="font-size: 0.85rem;">Cargue un archivo a la izquierda para generar la vista previa.</p>
+                    </div>
+
+                    <table class="tabla-moderna" id="tabla-estudiantes" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">NRO</th>
+                                <th style="width: 25%;">Cédula</th>
+                                <th style="width: 60%;">Nombres y Apellidos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-estudiantes">
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn btn-success" id="btn-activar-clase" style="margin-top: 20px;" disabled>Activar Listado / Iniciar Kiosco</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const docenteActual = localStorage.getItem('docente_actual') || "Profesor Desconocido";
+            document.getElementById('label-docente').innerText = docenteActual;
+
+            // FUNCIÓN: Cargar historial desde el Servidor
+            async function cargarHistorialDocente() {
+                const contenedorHistorial = document.getElementById('lista-historial');
+                try {
+                    const res = await fetch(`/api/historial-clases?docente=${encodeURIComponent(docenteActual)}`);
+                    const data = await res.json();
+
+                    if (data.success && data.clases.length > 0) {
+                        contenedorHistorial.innerHTML = '';
+                        
+                        data.clases.forEach(clase => {
+                            const item = document.createElement('div');
+                            item.style.padding = '10px';
+                            item.style.marginBottom = '8px';
+                            item.style.background = '#f8f9fa';
+                            item.style.borderRadius = '6px';
+                            item.style.borderLeft = '4px solid #4a90e2';
+                            item.style.fontSize = '0.85rem';
+                            
+                            item.innerHTML = `
+                                <strong>${clase.asignatura}</strong> - ${clase.seccion}<br>
+                                <span style="color: #666;">Fecha: ${clase.fecha.slice(0,10)} | Lapso: ${clase.lapso}</span>
+                            `;
+                            contenedorHistorial.appendChild(item);
+                        });
+                    } else {
+                        contenedorHistorial.innerHTML = '<p style="font-size: 0.85rem; color: #888;">No tienes clases registradas anteriormente.</p>';
+                    }
+                } catch (err) {
+                    console.error("Error al cargar el historial:", err);
+                    contenedorHistorial.innerHTML = '<p style="font-size: 0.85rem; color: red;">No se pudo cargar el historial.</p>';
+                }
+            }
+
+            // Invocar la carga inmediata del historial
+            cargarHistorialDocente();
+
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+            const btnProcesar = document.getElementById('btn-procesar');
+            const btnActivarClase = document.getElementById('btn-activar-clase');
+            const selectMateria = document.getElementById('select-materia');
+            const selectSeccion = document.getElementById('select-seccion');
+            
+            let archivoSeleccionado = null;
+
+            // Eventos de la Dropzone
+            dropzone.addEventListener('click', () => fileInput.click());
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if(e.dataTransfer.files.length > 0) {
+                    archivoSeleccionado = e.dataTransfer.files[0];
+                    manejarCargaExitosa(archivoSeleccionado.name);
+                }
+            });
+
+            fileInput.addEventListener('change', () => {
+                if(fileInput.files.length > 0) {
+                    archivoSeleccionado = fileInput.files[0];
+                    manejarCargaExitosa(archivoSeleccionado.name);
+                }
+            });
+
+            function manejarCargaExitosa(nombreArchivo) {
+                const subtext = document.querySelector('.dropzone-subtext');
+                subtext.innerHTML = `<strong>Archivo listo:</strong> ${nombreArchivo}`;
+                document.getElementById('info-archivo-cargado').style.display = 'block';
+                btnProcesar.disabled = false;
+                btnProcesar.classList.replace('btn-secondary', 'btn-primary');
+            }
+
+            // Procesamiento de lectura de archivo PDF
+            btnProcesar.addEventListener('click', async () => {
+                if (!archivoSeleccionado) return;
+
+                btnProcesar.innerText = "Leyendo documento...";
+                btnProcesar.disabled = true;
+
+                const reader = new FileReader();
+
+                reader.onload = async function (e) {
+                    const typedarray = new Uint8Array(e.target.result);
+                    
+                    try {
+                        const loadingTask = pdfjsLib.getDocument({ data: typedarray });
+                        const pdfDoc = await loadingTask.promise;
+                        
+                        let textoCompleto = '';
+
+                        for (let i = 1; i <= pdfDoc.numPages; i++) {
+                            const pagina = await pdfDoc.getPage(i);
+                            const contenidoTexto = await pagina.getTextContent();
+                            const textoPagina = contenidoTexto.items.map(item => item.str).join(' ');
+                            textoCompleto += textoPagina + '\n';
+                        }
+
+                        if (!textoCompleto.trim()) {
+                            throw new Error("El motor no pudo extraer caracteres legibles.");
+                        }
+
+                        btnProcesar.innerText = "Procesando listado...";
+
+                        const res = await fetch('/api/cargar-listado-archivo', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ textoUnerg: textoCompleto })
+                        });
+                        const data = await res.json();
+
+                        btnProcesar.innerText = "Procesar listado";
+                        btnProcesar.disabled = false;
+
+                        if (data.success) {
+                            const resVista = await fetch('/api/vista-previa-listado');
+                            const dataVista = await resVista.json();
+
+                            document.getElementById('msg-vacio').style.display = 'none';
+                            const tbody = document.getElementById('tbody-estudiantes');
+                            tbody.innerHTML = '';
+
+                            dataVista.estudiantes.forEach(est => {
+                                tbody.innerHTML += `
+                                    <tr>
+                                        <td><strong>${est.nro_lista}</strong></td>
+                                        <td>${est.cedula}</td>
+                                        <td>${est.nombres_apellidos}</td>
+                                    </tr>
+                                `;
+                            });
+                            document.getElementById('tabla-estudiantes').style.display = 'table';
+                            verificarFormularioCompleto();
+                        } else {
+                            alert("Error del Control de Estudios: " + data.error);
+                        }
+                    } catch (err) {
+                        console.error("Error crítico en PDF.js:", err);
+                        alert("Error en el motor de lectura PDF: " + err.message);
+                        btnProcesar.innerText = "Procesar listado";
+                        btnProcesar.disabled = false;
+                    }
+                };
+
+                reader.readAsArrayBuffer(archivoSeleccionado);
+            });
+
+            [selectMateria, selectSeccion].forEach(elem => {
+                elem.addEventListener('change', verificarFormularioCompleto);
+            });
+
+            function verificarFormularioCompleto() {
+                const tablaVisible = document.getElementById('tabla-estudiantes').style.display === 'table';
+                if(selectMateria.value && selectSeccion.value && tablaVisible) {
+                    btnActivarClase.disabled = false;
+                } else {
+                    btnActivarClase.disabled = true;
+                }
+            }
+
+            btnActivarClase.addEventListener('click', async () => {
+                const payload = {
+                    nombre_docente: docenteActual,
+                    asignatura: selectMateria.value,
+                    seccion: selectSeccion.value,
+                    semestre: "3er Semestre",
+                    lapso: "2026-1"
+                };
+
+                const res = await fetch('/api/activar-clase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    alert("¡Clase Guardada e Iniciada en MySQL con los datos del PDF real!");
+                    localStorage.setItem('id_clase_activa', data.id_clase);
+                    localStorage.setItem('asignatura_activa', selectMateria.value);
+                    localStorage.setItem('seccion_activa', selectSeccion.value);
+                
+                    window.location.href = '/kiosco.html';
+                } else {
+                    alert("Error al activar de la base de datos: " + data.error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

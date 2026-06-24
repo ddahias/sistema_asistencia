@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNERG - Kiosco de Asistencia Digital</title>
+    <link rel="stylesheet" href="css/kiosco.css">
+    <style>
+        :root {
+            --azul-primary: #1e40af;
+            --azul-dark: #1e3a8a;
+            --gris-claro: #f3f4f6;
+            --texto-dark: #1f2937;
+            --verde-exito: #10b981;
+            --rojo-error: #ef4444;
+        }
+
+        .modal-flotante {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center; align-items: center;
+            z-index: 10000;
+        }
+        .modal-flotante.active { display: flex; }
+        
+        .card-modal {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            width: 90%; max-width: 450px;
+            text-align: center;
+            animation: entradaModal 0.3s ease-out;
+        }
+
+        @keyframes entradaModal {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .btn-modal-grupo {
+            display: flex; gap: 10px; justify-content: center; margin-top: 15px;
+        }
+        
+        .zona-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #btn-registrar-entrada {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kiosco-container">
+        <div class="kiosco-header">
+            <div>
+                <span style="opacity: 0.85; font-size: 0.9rem; display: block;">ASIGNATURA ACTIVA</span>
+                <h2 id="kiosco-materia">Cargando Materia...</h2>
+            </div>
+            <div style="text-align: right;">
+                <span style="opacity: 0.85; font-size: 0.9rem; display: block;">SECCIÓN</span>
+                <h2 id="kiosco-seccion">--</h2>
+            </div>
+        </div>
+
+        <div class="kiosco-grid">
+            <div class="zona-input">
+                <h3 style="margin-bottom: 15px; color: var(--azul-dark);">Ingrese su Cédula de Identidad</h3>
+                <input type="text" id="display-cedula" class="input-cedula-kiosco" placeholder="CÉDULA" style="text-align: center; font-size: 2rem; font-weight: bold;" maxlength="8">
+                
+                <div class="teclado-container" style="margin-top: 15px;">
+                    <button class="btn-num" onclick="presionarTecla('1')">1</button>
+                    <button class="btn-num" onclick="presionarTecla('2')">2</button>
+                    <button class="btn-num" onclick="presionarTecla('3')">3</button>
+                    <button class="btn-num" onclick="presionarTecla('4')">4</button>
+                    <button class="btn-num" onclick="presionarTecla('5')">5</button>
+                    <button class="btn-num" onclick="presionarTecla('6')">6</button>
+                    <button class="btn-num" onclick="presionarTecla('7')">7</button>
+                    <button class="btn-num" onclick="presionarTecla('8')">8</button>
+                    <button class="btn-num" onclick="presionarTecla('9')">9</button>
+                    <button class="btn-num btn-borrar" onclick="borrarTecla()">Borrar</button>
+                    <button class="btn-num" onclick="presionarTecla('0')">0</button>
+                    <button class="btn-num btn-borrar" onclick="limpiarTodo()" style="background-color: #fff0f0; font-size: 1.2rem;">Limpiar</button>
+                </div>
+
+                <button class="btn btn-primary" id="btn-registrar-entrada" style="padding: 20px; font-size: 1.4rem; background-color: var(--verde-exito);">⬇ Registrar Entrada (Asistencia)</button>
+            </div>
+
+            <div class="zona-acciones">
+                <button class="btn btn-secondary" id="btn-desplegar-salidas" style="padding: 16px; width: 100%;">⬆ Opciones de Cierre de Clase...</button>
+                
+                <div class="dropdown-salida-container" id="menu-salidas" style="width: 100%;">
+                    <h4 style="margin-bottom: 10px; color: var(--texto-dark); font-size: 0.95rem;">Seleccione tipo de salida:</h4>
+                    <button class="btn btn-primary" id="btn-salida-individual" style="font-size: 0.9rem; margin-bottom: 8px; background-color: var(--azul-dark); width: 100%;">Salida Individual (Por Cédula)</button>
+                    <button class="btn btn-success" id="btn-salida-general-modal" style="font-size: 0.9rem; background-color: #d97706; width: 100%;">Salida General de la Clase</button>
+                </div>
+
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+                
+                <button class="btn" id="btn-abrir-falla" onclick="window.location.href='/reporte_fallas.html'" style="background-color: #e53e3e; color: white; padding: 12px; margin-bottom: 10px; width: 100%; border-radius: 6px;">🛠️ Reportar Falla de Equipo</button>
+                <button class="btn" id="btn-abrir-historial" style="background-color: #4b5563; color: white; padding: 12px; width: 100%; border-radius: 6px;">📂 Visualizar Listados Anteriores</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-exito" id="modal-alerta">
+        <div class="modal-contenido">
+            <div class="check-animado" id="modal-icono">✓</div>
+            <h1 id="modal-titulo" style="font-size: 1.8rem; margin-bottom: 10px;">¡Asistencia Exitosa!</h1>
+            <p id="modal-mensaje" style="font-size: 1.2rem; color: var(--texto-dark); font-weight: 500; margin-bottom: 5px;"></p>
+            <p id="modal-subtexto" style="font-size: 1.1rem; color: var(--azul-primary); font-weight: bold;"></p>
+        </div>
+    </div>
+
+    <div class="modal-flotante" id="modal-confirmar-salida">
+        <div class="card-modal">
+            <div style="font-size: 3.5rem; color: #d97706; margin-bottom: 10px;">⚠️</div>
+            <h2 style="color: var(--texto-dark); margin-bottom: 10px;">¿Seguro que desea registrar salida?</h2>
+            <p style="color: #6b7280; font-size: 0.95rem;">Esta acción registrará la salida de todos los alumnos restantes y dará por finalizada la sesión de hoy.</p>
+            <div class="btn-modal-grupo">
+                <button class="btn" id="btn-salir-cancelar" style="background: #e5e7eb; color: var(--texto-dark); padding: 10px 20px; border-radius: 6px;">Cancelar</button>
+                <button class="btn" id="btn-salir-confirmar" style="background: #d97706; color: white; padding: 10px 20px; border-radius: 6px;">Sí, Cerrar Clase</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-flotante" id="modal-historial-listados">
+        <div class="card-modal" style="max-width: 600px;">
+            <h2 style="color: var(--azul-dark); margin-bottom: 15px;">Listados de Asistencia Guardados</h2>
+            <div id="contenedor-historial" style="max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px;"></div>
+            <div style="margin-top: 15px; text-align: right;">
+                <button class="btn" onclick="cerrarModalFlotante('modal-historial-listados')" style="background: #4b5563; color: white; padding: 10px 20px; border-radius: 6px;">Cerrar Ventana</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const idClaseActiva = localStorage.getItem('id_clase_activa');
+        const display = document.getElementById('display-cedula');
+        const menuSalidas = document.getElementById('menu-salidas');
+
+        document.getElementById('kiosco-materia').innerText = localStorage.getItem('asignatura_activa') || 'Clase Activa';
+        document.getElementById('kiosco-seccion').innerText = localStorage.getItem('seccion_activa') || '--';
+
+        // Auto-enfocar el input para agilizar la escritura física
+        window.addEventListener('DOMContentLoaded', () => display.focus());
+        document.addEventListener('click', () => display.focus());
+
+        // Captura tecla Enter física para procesar el envío rápido de asistencia
+        display.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('btn-registrar-entrada').click();
+            }
+        });
+
+        function presionarTecla(numero) {
+            if(display.value.length < 8) { 
+                display.value += numero;
+            }
+            display.focus();
+        }
+        function borrarTecla() {
+            display.value = display.value.slice(0, -1);
+            display.focus();
+        }
+        function limpiarTodo() {
+            display.value = '';
+            display.focus();
+        }
+
+        document.getElementById('btn-desplegar-salidas').addEventListener('click', () => {
+            menuSalidas.style.display = (menuSalidas.style.display === 'block') ? 'none' : 'block';
+        });
+
+        function abrirModalFlotante(id) { document.getElementById(id).classList.add('active'); }
+        function cerrarModalFlotante(id) { document.getElementById(id).classList.remove('active'); }
+
+        function mostrarVentanaConfirmacion(titulo, mensaje, subtexto, esError = false) {
+            const modal = document.getElementById('modal-alerta');
+            const icono = document.getElementById('modal-icono');
+            
+            document.getElementById('modal-titulo').innerText = titulo;
+            document.getElementById('modal-mensaje').innerText = mensaje;
+            document.getElementById('modal-subtexto').innerText = subtexto;
+
+            if(esError) {
+                icono.innerText = '✕';
+                icono.style.background = '#fde8e8';
+                icono.style.color = '#e53e3e';
+            } else {
+                icono.innerText = '✓';
+                icono.style.background = '#e6f4ea';
+                icono.style.color = 'var(--verde-exito)';
+            }
+
+            modal.classList.add('active');
+            limpiarTodo();
+
+            setTimeout(() => {
+                modal.classList.remove('active');
+                display.focus();
+            }, 2500);
+        }
+
+        // EVENTO: ENTRADA ESTUDIANTE
+        document.getElementById('btn-registrar-entrada').addEventListener('click', async () => {
+            const cedula = display.value.trim();
+            if(!cedula) return alert("Por favor introduzca su cédula.");
+
+            try {
+                const res = await fetch('/api/kiosco/entrada', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cedula, id_clase: idClaseActiva })
+                });
+                const data = await res.json();
+
+                if(res.ok) {
+                    mostrarVentanaConfirmacion("¡Asistencia Registrada!", data.estudiante, `PC Asignada: ${data.pc}`);
+                } else {
+                    mostrarVentanaConfirmacion("Aviso del Sistema", data.error, "", true);
+                }
+            } catch (err) {
+                mostrarVentanaConfirmacion("Error", "Problema de enlace con el kiosco.", "", true);
+            }
+        });
+
+        // EVENTO: SALIDA INDIVIDUAL
+        document.getElementById('btn-salida-individual').addEventListener('click', async () => {
+            const cedula = display.value.trim();
+            if(!cedula) return alert("Debe digitar la cédula del alumno primero.");
+
+            try {
+                const res = await fetch('/api/kiosco/salida-individual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cedula, id_clase: idClaseActiva })
+                });
+                const data = await res.json();
+
+                if(res.ok) {
+                    menuSalidas.style.display = 'none';
+                    mostrarVentanaConfirmacion("Salida Individual", "Retiro registrado de la computadora.", "¡Feliz Tarde!");
+                } else {
+                    mostrarVentanaConfirmacion("Error", data.error, "", true);
+                }
+            } catch (err) {
+                mostrarVentanaConfirmacion("Error", "Error de red.", "", true);
+            }
+        });
+
+        document.getElementById('btn-salida-general-modal').addEventListener('click', () => {
+            menuSalidas.style.display = 'none';
+            abrirModalFlotante('modal-confirmar-salida');
+        });
+
+        document.getElementById('btn-salir-cancelar').addEventListener('click', () => {
+            cerrarModalFlotante('modal-confirmar-salida');
+        });
+
+        document.getElementById('btn-salir-confirmar').addEventListener('click', async () => {
+            cerrarModalFlotante('modal-confirmar-salida');
+            try {
+                const res = await fetch('/api/clase/cerrar-general', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_clase: idClaseActiva })
+                });
+                const data = await res.json();
+
+                if(res.ok) {
+                    localStorage.setItem('reporte_final_meta', JSON.stringify(data.meta));
+                    localStorage.setItem('reporte_final_data', JSON.stringify(data.reporte));
+                    window.location.href = '/reporte.html';
+                }
+            } catch (err) {
+                alert("Error al intentar procesar el cierre general.");
+            }
+        });
+
+        // MODAL DE HISTORIAL
+        document.getElementById('btn-abrir-historial').addEventListener('click', async () => {
+            const divHistorial = document.getElementById('contenedor-historial');
+            divHistorial.innerHTML = "<p style='color: gray;'>Buscando registros...</p>";
+            abrirModalFlotante('modal-historial-listados');
+
+            try {
+                const res = await fetch('/api/historial-clases');
+                const data = await res.json();
+
+                if(data.success && data.historial.length > 0) {
+                    divHistorial.innerHTML = "";
+                    data.historial.forEach(item => {
+                        const fechaFormateada = item.fecha ? item.fecha.substring(0,10) : '--';
+                        divHistorial.innerHTML += `
+                            <div style="padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem;">
+                                <strong>Materia:</strong> ${item.asignatura} (Sec. ${item.seccion})<br>
+                                <strong>Profesor:</strong> ${item.nombre_docente}<br>
+                                <span style="color: var(--azul-primary); font-weight:500;">${item.semestre || ''} | Lapso: ${item.lapso}</span> | 📅 ${fechaFormateada}
+                            </div>
+                        `;
+                    });
+                } else {
+                    divHistorial.innerHTML = "<p style='color: gray; text-align:center;'>No existen listas en el histórico.</p>";
+                }
+            } catch (err) {
+                divHistorial.innerHTML = "<p style='color: var(--rojo-error);'>Error al leer la base de datos.</p>";
+            }
+        });
+    </script>
+</body>
+</html>
